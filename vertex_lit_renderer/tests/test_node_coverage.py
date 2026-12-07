@@ -48,7 +48,7 @@ KNOWN_NEUTRALISED = {
     'ShaderNodeVolumeAbsorption', 'ShaderNodeVolumeInfo', 'ShaderNodeVolumePrincipled',
     'ShaderNodeVolumeScatter',
     # Ray / scene-dependent inputs - need tracing or scene context we don't have.
-    'ShaderNodeAmbientOcclusion', 'ShaderNodeBevel', 'ShaderNodeCameraData',
+    'ShaderNodeAmbientOcclusion', 'ShaderNodeCameraData',
     'ShaderNodeFresnel', 'ShaderNodeHairInfo', 'ShaderNodeLayerWeight',
     'ShaderNodeLightFalloff', 'ShaderNodeLightPath', 'ShaderNodeNewGeometry',
     'ShaderNodeObjectInfo', 'ShaderNodeParticleInfo', 'ShaderNodePointInfo',

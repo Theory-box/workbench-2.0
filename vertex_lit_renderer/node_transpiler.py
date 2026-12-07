@@ -263,7 +263,7 @@ class _Transpiler:
             return self._sock_var[key]
         # Blender supplies the selected input-to-output bypass for muted nodes.
         # Follow that link (including conversions), rather than executing the node.
-        if getattr(node, 'mute', False) and node.type != 'BUMP':
+        if getattr(node, 'mute', False) and node.type not in {'BUMP', 'BEVEL'}:
             bypass = next((link.from_socket for link in node.internal_links
                            if link.to_socket == out_socket), None)
             if bypass is not None:
@@ -323,6 +323,17 @@ class _Transpiler:
         return "vec4(1.0)"
 
     # =================== node handlers ===================================
+    def _n_bevel(self, node, out):
+        # Ray-traced bevel is unsupported. Preserve the normal chain instead of
+        # normalizing the unconnected socket's zero vector (blown-out shading).
+        normal = node.inputs.get('Normal')
+        if normal is not None and normal.is_linked:
+            return self.input_expr(node, normal, 'vec4')
+        if not self.normal_context:
+            return 'vec4(0.0,0.0,1.0,1.0)'
+        base = 'vlrReliefNormal' if self.parallax_shift is not None else 'normalize(vNrm)'
+        return 'vec4((gl_FrontFacing ? '+base+' : -('+base+')), 1.0)'
+
     def _n_bump(self, node, out):
         from . import bump
         return bump.emit(self, node)
