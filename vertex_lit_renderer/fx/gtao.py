@@ -103,6 +103,7 @@ class GTAO(SSAO):
     name='gtao'
     frag=APPLY
     def enabled(self,vls):
+        if getattr(vls, 'view_mode', '') == 'TEXEL_DENSITY': return False
         return bool(getattr(vls,'use_ao',False)) and getattr(vls,'ao_method','SSAO')=='GTAO'
     def _ao_shader(self):
         if self._ao_sh is None:

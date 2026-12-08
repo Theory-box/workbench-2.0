@@ -48,6 +48,7 @@ class Outline(ScreenEffect):
     frag = _OUTLINE_FRAG
 
     def enabled(self, vls):
+        if getattr(vls, 'view_mode', '') == 'TEXEL_DENSITY': return False
         return bool(getattr(vls, "use_outline", False))
 
     def run(self, color_tex, depth_tex, ctx):

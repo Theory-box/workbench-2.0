@@ -301,7 +301,7 @@ def _get_bg():
                                      {"pos": [(-1.0, -1.0), (3.0, -1.0), (-1.0, 3.0)]})
     return _bg_shader, _bg_batch
 
-_VIEWMODE_ID = {'SOLID': 1, 'RANDOM': 2, 'ATTRIBUTE': 3, 'NORMAL': 4, 'DEPTH': 5}
+_VIEWMODE_ID = {'SOLID': 1, 'RANDOM': 2, 'ATTRIBUTE': 3, 'NORMAL': 4, 'DEPTH': 5, 'TEXEL_DENSITY': 6}
 
 def _obj_random_color(name):
     """Stable pseudo-random colour per object (Blender-like), from the object name."""
@@ -2053,6 +2053,9 @@ class VertexLitEngine(bpy.types.RenderEngine):
             dmin = vls.depth_min if vls else 0.0
             dmax = vls.depth_max if vls else 20.0
         sf('uDepthMin', dmin); sf('uDepthMax', dmax)
+        sf('uTexelSize', (vls.texel_width, vls.texel_height))
+        sf('uTexelTarget', vls.texel_target)
+        sf('uMetersPerUnit', max(depsgraph.scene.unit_settings.scale_length, 1e-8))
         # Normal-view space (world / screen)
         try:
             sh.uniform_int('uNormalSpace', 1 if (vls and vls.normal_space == 'SCREEN') else 0)
@@ -2825,7 +2828,7 @@ class VertexLitEngine(bpy.types.RenderEngine):
                 # are data passes, not scene-referred colour -> blit them RAW (no tonemap).
                 gpu.state.depth_test_set('NONE'); gpu.state.depth_mask_set(False)
                 gpu.state.blend_set('NONE')
-                _raw = getattr(vls, 'view_mode', 'TEXTURED') in ('DEPTH', 'NORMAL')
+                _raw = getattr(vls, 'view_mode', 'TEXTURED') in ('DEPTH', 'NORMAL', 'TEXEL_DENSITY')
                 if _raw:
                     draw_texture_2d(final_tex, (0, 0), rw, rh)
                 else:

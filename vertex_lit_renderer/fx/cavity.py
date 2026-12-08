@@ -64,6 +64,7 @@ class Cavity(ScreenEffect):
 
     def enabled(self, vls):
         # Needs the view-normal buffer; if it wasn't produced this frame, do nothing.
+        if getattr(vls, 'view_mode', '') == 'TEXEL_DENSITY': return False
         return bool(getattr(vls, "use_cavity", False))
 
     def run(self, color_tex, depth_tex, ctx):

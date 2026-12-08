@@ -34,7 +34,7 @@ def _view_mode_update(self, context):
         for k, val in mem[new].items():
             try: setattr(self, k, val)
             except Exception: pass
-    elif new in ('DEPTH', 'NORMAL'):
+    elif new in ('DEPTH', 'NORMAL', 'TEXEL_DENSITY'):
         self.use_ao = False; self.use_cavity = False; self.use_outline = False
         self.use_shadows = False; self.aa_method = 'OFF'
     self.vm_memory = json.dumps(mem)
@@ -123,10 +123,17 @@ class VertexLitSettings(bpy.types.PropertyGroup):
             ('ATTRIBUTE', "Attribute", "Show the mesh colour attribute (vertex colours)"),
             ('NORMAL',    "Normal",    "Visualise surface normals as colour"),
             ('DEPTH',     "Depth",     "Visualise distance from the camera as greyscale"),
+            ('TEXEL_DENSITY', 'Texel Density', 'Render UV texels per metre at the specified bake resolution'),
         ],
         default='TEXTURED',
         description="What surface colour to display",
         update=_view_mode_update)
+    texel_width: bpy.props.IntProperty(name="Bake Width", default=2048, min=1, max=65536,
+        description="Intended bake image width in pixels; does not change image or UV data")
+    texel_height: bpy.props.IntProperty(name="Bake Height", default=2048, min=1, max=65536,
+        description="Intended bake image height in pixels")
+    texel_target: bpy.props.FloatProperty(name="Target (px/m)", default=512.0, min=0.01, soft_max=4096.0,
+        description="Green at target; blue at half or less; red at double or more. Uses scene unit scale")
     vm_prev: bpy.props.StringProperty(default='TEXTURED')
     vm_memory: bpy.props.StringProperty(default='')
     splat_method: bpy.props.EnumProperty(name="Method", default='SURFEL',
