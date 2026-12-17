@@ -13,9 +13,9 @@ for p,default in [('view_mode','TEXTURED'),('background_mode','WORLD')]:
     check(getattr(s,p)==default, "%s defaults to %s"%(p,default))
 for p in ('solid_color','background_color','key_intensity','sky_color','ground_color'):
     check(hasattr(s,p), "prop %s present"%p)
-# view mode enum has all 5
+# view mode enum has all 7
 items={e.identifier for e in s.bl_rna.properties['view_mode'].enum_items}
-check(items=={'TEXTURED','SOLID','RANDOM','ATTRIBUTE','NORMAL','DEPTH'}, "view_mode has 6 options (%s)"%items)
+check(items=={'TEXTURED','SOLID','RANDOM','ATTRIBUTE','NORMAL','DEPTH','TEXEL_DENSITY'}, "view_mode has 7 options (%s)"%items)
 
 # engine renamed, id preserved
 E=[c for c in bpy.types.RenderEngine.__subclasses__() if c.__name__=='VertexLitEngine'][0]

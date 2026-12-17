@@ -4,7 +4,7 @@ repo=pathlib.Path(__file__).resolve().parents[2];sys.path.insert(0,str(repo))
 import vertex_lit_renderer as addon;addon.register()
 from vertex_lit_renderer import engine
 original=engine.VertexLitEngine.view_draw
-modes=['TEXTURED','SOLID','RANDOM','ATTRIBUTE','NORMAL','DEPTH','SOLID'];index=0;frames=0;pending=False;done=False;result={}
+modes=['TEXTURED','SOLID','RANDOM','ATTRIBUTE','NORMAL','DEPTH','TEXEL_DENSITY','SOLID'];index=0;frames=0;pending=False;done=False;result={}
 def finish(error=None):
  global done
  done=True;result['error']=error;result['pass']=error is None

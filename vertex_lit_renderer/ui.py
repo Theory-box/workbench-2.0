@@ -134,6 +134,17 @@ class VERTEX_LIT_PT_settings(bpy.types.Panel):
             sub.active = not s.depth_auto
             sub.prop(s, 'depth_min')
             sub.prop(s, 'depth_max')
+        elif s.view_mode == 'TEXEL_DENSITY':
+            body.prop(s, 'texel_width')
+            body.prop(s, 'texel_height')
+            body.prop(s, 'texel_target')
+            body.label(text="Blue: low | Green: target | Red: high")
+            body.label(text="Magenta: missing / zero-area UVs")
+            body.label(text="Uses render UV map and scene unit scale")
+            ob = context.active_object
+            if ob is not None and ob.type == 'MESH':
+                uv = next((u for u in ob.data.uv_layers if u.active_render), ob.data.uv_layers.active)
+                body.label(text="UV: " + (uv.name if uv else "None"))
         elif s.view_mode == 'ATTRIBUTE':
             ob = context.active_object
             me = ob.data if (ob is not None and ob.type == 'MESH') else None

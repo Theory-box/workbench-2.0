@@ -13,10 +13,10 @@ def run():
   bpy.ops.object.camera_add(location=(4,-6,3));cam=bpy.context.object;cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
   sc=bpy.context.scene;sc.camera=cam;sc.render.engine='VERTEX_LIT';sc.render.resolution_x=128;sc.render.resolution_y=128;sc.render.resolution_percentage=100;sc.render.film_transparent=True;sc.render.image_settings.file_format='OPEN_EXR'
   settings=sc.vertex_lit;settings.supersampling='1'
-  for mode in ('TEXTURED','SOLID','RANDOM','ATTRIBUTE','NORMAL','DEPTH','SOLID'):
+  for mode in ('TEXTURED','SOLID','RANDOM','ATTRIBUTE','NORMAL','DEPTH','TEXEL_DENSITY','SOLID'):
    settings.view_mode=mode;settings.aa_method='OFF'
    # Exercise the auxiliary render targets in lit modes too.
-   if mode not in ('NORMAL','DEPTH'):settings.use_cavity=True;settings.use_outline=True
+   if mode not in ('NORMAL','DEPTH','TEXEL_DENSITY'):settings.use_cavity=True;settings.use_outline=True
    sc.render.filepath=str(out/(mode+'.exr'));bpy.ops.render.render(write_still=True)
    im=bpy.data.images.load(sc.render.filepath,check_existing=False);px=np.array(im.pixels[:],dtype=np.float32).reshape(128,128,4);bpy.data.images.remove(im)
    visible=px[:,:,3]>.5

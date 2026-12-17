@@ -151,6 +151,7 @@ class SSAO(ScreenEffect):
         self._key = None
 
     def enabled(self, vls):
+        if getattr(vls, 'view_mode', '') == 'TEXEL_DENSITY': return False
         return bool(getattr(vls, 'use_ao', False)) and getattr(vls, 'ao_method', 'SSAO') == 'SSAO'
 
     def free(self):
