@@ -57,7 +57,3 @@ def pump():
  return .15
 bpy.app.timers.register(begin,first_interval=.5)
 bpy.app.timers.register(lambda:finish('timeout') if not done else None,first_interval=45)
-
-
-
-

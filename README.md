@@ -39,7 +39,7 @@ For parallax, add **Workbench 2.0 Parallax** in the Shader Editor. Connect a UV-
 
 ## Compatibility and limitations
 
-**Current release: 0.19.19 beta.** Development and primary testing use **Blender 4.4.3**. The add-on declares Blender 4.2 as its minimum, but current features have not been validated on 4.2. Other GPU vendors and large production scenes are not comprehensively tested; performance depends on scene complexity and enabled effects.
+**Current release: 0.19.22 beta.** Development and primary testing use **Blender 4.4.3**. The add-on declares Blender 4.2 as its minimum, but current features have not been validated on 4.2. Other GPU vendors and large production scenes are not comprehensively tested; performance depends on scene complexity and enabled effects.
 
 - Shader-node support is incomplete. Materials can look different from Cycles or Eevee; custom nodes do not produce equivalent effects in those engines.
 - Parallax changes apparent surface depth, not mesh geometry or the outer silhouette. UV seams, extreme grazing angles, and complex height graphs have quality/performance limits.
@@ -51,6 +51,10 @@ For parallax, add **Workbench 2.0 Parallax** in the Shader Editor. Connect a UV-
 See the [feature guide](docs/FEATURE_GUIDE.md) for controls, tested behavior, cache restrictions, and further known limitations. Release notes record individual changes.
 
 ## Latest update
+
+**0.19.22 beta** fixes background outlines, AO and cavity showing through opaque parts of transparent materials. Alpha blending now follows these effects and precedes FXAA. This release also includes [Texel Density view](docs/texel-density.md) and Bevel node normal passthrough.
+
+### Previous update
 
 **0.19.19 beta** adds a consolidated **Quick Mode** panel with a master eye toggle and independent parallax, supersampling, sun-shadow, AO, and contact-shadow controls. Selected reductions apply only during viewport movement/playback and restore after about 0.067 seconds. Final renders retain full quality.
 
