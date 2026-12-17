@@ -77,7 +77,7 @@ class Pipeline:
             gpu.state.depth_test_set('LESS_EQUAL')
             gpu.state.depth_mask_set(True)
             self.gbuf.fb.clear(color=ctx.get('clear_color', (0.08, 0.08, 0.08, 1.0)), depth=1.0)
-            draw_scene()
+            draw_alpha = draw_scene()
 
         ctx['sun_tex'] = self.gbuf.sun
 
@@ -129,7 +129,16 @@ class Pipeline:
         # 2) run enabled effects, bouncing between ping targets
         cur = self.gbuf.color
         idx = 0
-        for e in self.effects:
+        # Blend against the processed opaque color with its original depth.
+        # FXAA runs last so it also smooths the transparent silhouettes.
+        for e in (*self.effects, None):
+            if draw_alpha is not None and (e is None or e.name == 'fxaa'):
+                target = gpu.types.GPUFrameBuffer(color_slots=(cur,), depth_slot=self.gbuf.depth)
+                with target.bind():
+                    draw_alpha()
+                draw_alpha = None
+            if e is None:
+                break
             if not e.enabled(vls):
                 continue
             if e.name == 'contact_shadows' and not ctx.get('contact_enabled'):

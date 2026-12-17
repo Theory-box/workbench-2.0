@@ -2100,7 +2100,7 @@ class VertexLitEngine(bpy.types.RenderEngine):
         except Exception: pass
 
     def _draw_batches(self, depsgraph, vls, view_proj, studio, ls_mat, sky, ground,
-                      bstr, do_shad, s_bias, s_dark, shad_tex, lights, mode):
+                      bstr, do_shad, s_bias, s_dark, shad_tex, lights, mode, defer_alpha=False):
         from . import blur
         blur.begin_frame()
         legacy=_get_main_shader(mode)
@@ -2339,22 +2339,30 @@ class VertexLitEngine(bpy.types.RenderEngine):
         # The overlay binds its own programs/textures outside _ensure_frame.
         last_shader[0] = None
 
-        # Transparent pass: farthest first, alpha blend, no depth write (still tested).
-        if transparent:
-            transparent.sort(key=lambda x: x[0], reverse=True)
-            gpu.state.blend_set('ALPHA')
-            gpu.state.depth_mask_set(False)
-            # ALPHA blending accumulates coverage on transparent film while preserving
-            # opaque backgrounds. Suppressing alpha writes would erase isolated glass.
-            aux_a[0] = 0.0          # alpha 0 + ALPHA blending leaves normal/id untouched
-            for _d, args, mapped_object, key in transparent:
-                _draw_one(*args, lightmap_object=mapped_object, draw_key=key)
-            aux_a[0] = 1.0
-            gpu.state.blend_set('NONE')
-            gpu.state.depth_mask_set(True)
-        lightmap_render.end_frame(self)
-        for key in list(self._named_uv_cache):
-            if key not in self._named_uv_live: del self._named_uv_cache[key]
+        def finish_batches():
+            if transparent:
+                transparent.sort(key=lambda x: x[0], reverse=True)
+                # Fullscreen effects can change GPU state and sampler bindings.
+                last_shader[0] = None
+                gpu.state.face_culling_set(last_cull[0])
+                gpu.state.depth_test_set('LESS_EQUAL')
+                gpu.state.depth_mask_set(False)
+                gpu.state.blend_set('ALPHA')
+                aux_a[0] = 0.0
+                try:
+                    for _d, args, mapped_object, key in transparent:
+                        _draw_one(*args, lightmap_object=mapped_object, draw_key=key)
+                finally:
+                    gpu.state.blend_set('NONE')
+                    gpu.state.depth_mask_set(True)
+                    gpu.state.face_culling_set('NONE')
+            lightmap_render.end_frame(self)
+            for key in list(self._named_uv_cache):
+                if key not in self._named_uv_live: del self._named_uv_cache[key]
+
+        if defer_alpha and transparent:
+            return finish_batches
+        finish_batches()
 
     # ── Main draw ─────────────────────────────────────────────────────────
 
@@ -2494,11 +2502,12 @@ class VertexLitEngine(bpy.types.RenderEngine):
         cull = getattr(self, '_cull', 'BACK')
 
         def _draw_objects():
-            self._draw_batches(depsgraph, vls, view_proj, studio, ls_mat, sky, ground,
+            finish = self._draw_batches(depsgraph, vls, view_proj, studio, ls_mat, sky, ground,
                                bstr, do_shad, s_bias, s_soft,
                                shad_tex if shad_tex is not None else self._dummy_depth,
-                               lights, 'PIXEL')
+                               lights, 'PIXEL', defer_alpha=True)
             self._draw_splats()
+            return finish
 
         ao_occluders = None
         if vls and getattr(vls, 'use_ao', False):
