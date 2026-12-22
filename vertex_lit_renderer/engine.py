@@ -1161,7 +1161,8 @@ class VertexLitEngine(bpy.types.RenderEngine):
             # are applied at the frame being rendered — otherwise we'd read the original
             # object's stale transform and the view looks wrong / zoomed.
             cam_eval = cam.evaluated_get(depsgraph)
-            view = cam_eval.matrix_world.inverted()
+            # Match Blender's camera view. Object scale must not multiply clip distances.
+            view = cam_eval.matrix_world.normalized().inverted()
             proj = cam_eval.calc_matrix_camera(depsgraph, x=w, y=h,
                 scale_x=scene.render.pixel_aspect_x, scale_y=scene.render.pixel_aspect_y)
             view_proj = proj @ view
